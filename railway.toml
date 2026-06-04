@@ -1,0 +1,9 @@
+[build]
+buildCommand = "cd client && npm install && npm run build"
+
+[deploy]
+startCommand = "cd server && npm install && npm start"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 300
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

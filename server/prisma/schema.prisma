@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A child's profile. Parent info gates friend approvals.
+model Kid {
+  id            String   @id @default(cuid())
+  name          String
+  age           Int?
+  avatar        String   @default("🙂") // emoji avatar
+  parentName    String
+  parentContact String?
+  dietary       String[] // dietary restrictions, e.g. ["nut-free", "vegetarian"]
+  showToFriends Boolean  @default(true) // allow friends to see playdate signups
+  createdAt     DateTime @default(now())
+
+  sentRequests     Friendship[]   @relation("requester")
+  receivedRequests Friendship[]   @relation("addressee")
+  checkIns         CheckIn[]
+  availability     Availability[]
+}
+
+// Friend graph edge. Parents approve before a friendship is active.
+model Friendship {
+  id          String   @id @default(cuid())
+  requesterId String
+  requester   Kid      @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   Kid      @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      String   @default("pending") // pending | approved | declined
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([requesterId, addresseeId])
+}
+
+// A neighborhood park kids can check into.
+model Park {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  checkIns CheckIn[]
+}
+
+// "I'm going to the park" — drives friend alerts and "who's there now".
+model CheckIn {
+  id        String   @id @default(cuid())
+  kidId     String
+  kid       Kid      @relation(fields: [kidId], references: [id], onDelete: Cascade)
+  parkId    String
+  park      Park     @relation(fields: [parkId], references: [id], onDelete: Cascade)
+  status    String   @default("going") // going | arrived | left
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Weekly recurring availability slots.
+model Availability {
+  id        String   @id @default(cuid())
+  kidId     String
+  kid       Kid      @relation(fields: [kidId], references: [id], onDelete: Cascade)
+  dayOfWeek Int      // 0 = Sunday ... 6 = Saturday
+  startTime String   // "14:00"
+  endTime   String   // "16:00"
+  status    String   // free | class | looking | host
+  label     String?  // e.g. "Soccer practice"
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,29 @@
+# env
+.env
+.env.local
+.env.*.local
+
+# dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# build output
+client/dist/
+server/dist/
+
+# prisma
+server/prisma/*.db
+server/prisma/*.db-journal
+server/prisma/generated/
+
+# logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude local settings
+.claude/settings.local.json
